@@ -1,5 +1,5 @@
 import { rooms } from './content/rooms.js';
-import { questions } from './content/themes.js';
+import { network } from './network.js';
 import { E } from './ui.js';
 
 const chapters = [
@@ -64,9 +64,9 @@ export function home() {
         <p>Sekiz oda bir ağacın gölgesinde buluşur.</p>
         <div class="journey-actions"><a class="action outline" href="#odalar">Odaları gör</a><a class="action outline" href="#avlu/bulusmalar">Avlu buluşmaları</a></div>
       </div>
-      <div class="courtyard-doors" aria-label="Avluya açılan odalar">
-        ${rooms.map((room,i) => `<a class="courtyard-door door-${i}" href="#oda/${room.id}">${E(room.name)}</a>`).join('')}
-      </div>
+      <nav class="courtyard-doors" aria-label="Avluya açılan odalar">
+        ${rooms.map((room,i) => `<a class="courtyard-door door-${i}" href="#oda/${room.id}"><span class="door-marker" aria-hidden="true"></span><span>${E(room.name)}</span></a>`).join('')}
+      </nav>
     </section>
     <section class="rooms-chapter paper" id="odalar" data-chapter tabindex="-1">
       <div class="editorial-heading">${chapterLabel(3)}<h2>Sekiz oda, ortak birikim.</h2><p>Her kapı başka bir soruya açılır.</p></div>
@@ -82,57 +82,12 @@ export function home() {
       ${art('archive')}
       <div class="scene-shade"></div>
       <div class="library-layout">
-        <div>${chapterLabel(4)}<h2>Külliyat</h2><p>Bilgi, odalar arasında dolaştıkça birikir.</p>
+        <div class="library-intro">${chapterLabel(4)}<h2>Külliyat</h2><p>Bilgi, odalar arasında dolaştıkça birikir. Suya sekiz odadan bakın.</p>
           <nav class="library-index" aria-label="Külliyat bağlantıları">${libraryLinks.map(([id,name]) => `<a href="#${id}">${name}</a>`).join('')}</nav>
         </div>
         ${network()}
       </div>
     </section>`;
-}
-
-export function network(topic = 'ai') {
-  const branches = [
-    'M250 260 C206 178 120 175 50 125', 'M250 260 C246 164 150 131 125 53',
-    'M250 260 C283 164 230 118 250 34', 'M250 260 C274 142 370 156 385 53',
-    'M250 260 C312 171 391 193 450 125', 'M250 260 C310 283 398 260 440 326',
-    'M250 260 C251 375 353 365 360 427', 'M250 260 C219 337 118 326 90 408',
-  ];
-  const positions = [[10,26],[25,11],[50,7],[77,11],[90,26],[88,68],[72,89],[18,85]];
-  return `<div class="network" data-initial-topic="${topic}">
-    <svg class="network-lines" viewBox="0 0 500 480" preserveAspectRatio="none" aria-hidden="true">
-      <path class="network-roots" d="M250 260 C162 232 128 249 54 218 M250 260 C334 246 328 210 449 207 M250 260 C205 389 274 423 255 480 M250 260 C182 300 163 272 57 308 M250 260 C301 310 283 360 319 402"/>
-      ${branches.map((path,i) => `<path data-branch="${i}" d="${path}"/>`).join('')}
-    </svg>
-    <button class="network-core" data-topic value="ai" type="button" aria-label="Ağ konusunu değiştir">Yapay zekâ</button>
-    ${rooms.map((r,i) => `<button class="network-node" type="button" data-node="${i}" aria-pressed="${i===0}" style="--x:${positions[i][0]}%;--y:${positions[i][1]}%">${E(r.name.replace(' Odası',''))}</button>`).join('')}
-    <div class="network-detail" aria-live="polite"><p>${questions.ai[0]}</p><a href="#oda/ilim">İlim Odası</a></div>
-  </div>`;
-}
-
-export function mountNetwork(root) {
-  for (const graph of root.querySelectorAll('.network')) {
-    let topic = graph.dataset.initialTopic;
-    let selected = 0;
-    const topicButton = graph.querySelector('[data-topic]');
-    const detail = graph.querySelector('.network-detail');
-    const nodes = [...graph.querySelectorAll('[data-node]')];
-    const paths = [...graph.querySelectorAll('[data-branch]')];
-    function update() {
-      topicButton.textContent = topic === 'ai' ? 'Yapay zekâ' : 'Su';
-      topicButton.setAttribute('aria-label', `Ağ konusu: ${topicButton.textContent}. Konuyu değiştir`);
-      nodes.forEach((node,i) => {
-        node.setAttribute('aria-pressed', String(i === selected));
-        paths[i].classList.toggle('active', i === selected);
-      });
-      detail.querySelector('p').textContent = questions[topic][selected];
-      const link = detail.querySelector('a');
-      link.href = '#oda/' + rooms[selected].id;
-      link.textContent = rooms[selected].name;
-    }
-    topicButton.addEventListener('click', () => { topic = topic === 'ai' ? 'su' : 'ai'; update(); });
-    nodes.forEach((node,i) => node.addEventListener('click', () => { selected = i; update(); }));
-    update();
-  }
 }
 
 export function mountStory(root, onEnter, settings) {

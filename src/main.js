@@ -2,7 +2,8 @@ import { rooms } from './content/rooms.js';
 import { scopes, files, atlasSections } from './content/editorial.js';
 import { questions } from './content/themes.js';
 import { E, normalize } from './ui.js';
-import { home, mountStory, mountNetwork } from './story.js';
+import { home, mountStory } from './story.js';
+import { mountNetwork } from './network.js';
 import { roomPage, atlasPage, filesPage, mediaPage, mountMedia } from './pages.js';
 
 const $ = (selector) => document.querySelector(selector);

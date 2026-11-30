@@ -9,6 +9,8 @@ export const scopes = {
   tabiat: 'Sağlık, çevre, tarım ve yaşam',
 };
 
+export const featuredFile = 'su';
+
 export const files = {
   ai: { name: 'Yapay zekâ', title: 'Yapay zekâyı anlamak', intro: 'Bir teknolojinin bilime, gündelik hayata ve düşünceye etkisini sekiz odadan okuyun.' },
   su: { name: 'Su', title: 'Suyun izinde', intro: 'Suyu tabiat, medeniyet ve toplumsal sorumluluk eksenlerinde sekiz farklı soruyla ele alın.' },
