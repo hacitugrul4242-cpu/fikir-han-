@@ -50,6 +50,8 @@ async function main(){
       await wait(page,'.network');
       await page.waitForFunction(()=>Math.abs(document.querySelector('#kulliyat').getBoundingClientRect().top-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')))<3);
       await assertWidth(page,'library '+width);
+      assert.equal(await page.locator('.library .network-core strong').innerText(),'Su');
+      assert.equal(await page.locator('.library .network-node').count(),8);
       if(width===1440||width===390)await snap(page,'kulliyat-'+width);
       await page.close();
       results.push(width+'×'+height+' açılış, hikâyeyi atlama, odalar, külliyat, yatay taşma');
@@ -124,10 +126,12 @@ async function main(){
     }
     await page.goto(base+'#dosyalar/su');
     await wait(page,'.network');
-    assert.equal(await page.locator('.network-core').innerText(),'Su');
+    assert.equal(await page.locator('.network-core strong').innerText(),'Su');
     await page.locator('[data-node="2"]').click();
     assert.match(await page.locator('.network-detail').innerText(),/Anadolu’nun su medeniyeti/);
-    await page.locator('.network-core').click();
+    await page.locator('.editorial-tabs a[href="#dosyalar/ai"]').click();
+    await page.waitForFunction(()=>document.querySelector('.network')?.dataset.topic==='ai');
+    await page.locator('[data-node="2"]').press('Enter');
     assert.match(await page.locator('.network-detail').innerText(),/yapay zekâyla/);
     await page.goto(base+'#sahne/youtube/miras');
     await wait(page,'#mediaRoom');

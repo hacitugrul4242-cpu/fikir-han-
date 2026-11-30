@@ -1,9 +1,10 @@
 import { rooms } from './content/rooms.js';
 import { questions } from './content/themes.js';
-import { files, scopes, atlasSections } from './content/editorial.js';
+import { featuredFile, files, scopes, atlasSections } from './content/editorial.js';
 import { instagramFormats, media } from './content/media.js';
 import { E, ref, normalize } from './ui.js';
-import { chapterLabel, network } from './story.js';
+import { chapterLabel } from './story.js';
+import { network } from './network.js';
 
 const shell = (content, extra = '') => `<div class="editorial-page ${extra}"><div class="page-inner">${content}</div></div>`;
 const indexLink = (href, title, subtitle) => `<a href="${href}"><h3>${E(title)}</h3><p>${E(subtitle)}</p></a>`;
@@ -32,14 +33,20 @@ export function atlasPage() {
 }
 
 export function filesPage(id) {
-  const fileId = Object.hasOwn(files,id) ? id : 'ai';
+  const fileId = Object.hasOwn(files,id) ? id : featuredFile;
   const file = files[fileId];
-  return shell(`<h1>Han Dosyaları</h1><p class="page-intro">Ortak sorulara sekiz odadan bakış.</p>
-    <nav class="media-tabs" aria-label="Han Dosyaları">${Object.entries(files).map(([key,value]) => `<a href="#dosyalar/${key}" ${key===fileId?'aria-current="page"':''}>${value.name}</a>`).join('')}</nav>
-    <h2>${file.title}</h2><p>${file.intro}</p>
-    ${network(fileId)}
-    <div class="entry-list">${rooms.map((room,i) => indexLink('#oda/'+room.id,room.name,questions[fileId][i])).join('')}</div>
-    <div class="room-links"><a href="#avlu/bulusmalar">Avlu buluşmaları</a><a href="#arşiv/4/11">Atlas 04 · Avlu ve ortak alanlar</a></div>`);
+  const fileOrder = [featuredFile, ...Object.keys(files).filter(key => key !== featuredFile)];
+  return shell(`
+    <header class="files-heading"><h1>Han Dosyaları</h1><p>Ortak sorulara sekiz odadan bakış.</p></header>
+    <nav class="editorial-tabs" aria-label="Han Dosyaları">${fileOrder.map(key => `<a href="#dosyalar/${key}" ${key===fileId?'aria-current="page"':''}>${E(files[key].name)}</a>`).join('')}</nav>
+    <section class="files-feature" aria-labelledby="file-title">
+      <div class="files-intro"><h2 id="file-title">${E(file.title)}</h2><p>${E(file.intro)}</p></div>
+      ${network(fileId)}
+    </section>
+    <section class="page-section files-views"><h2>Sekiz odanın bakışı</h2>
+      <div class="entry-list">${rooms.map((room,i) => indexLink('#oda/'+room.id,room.name,questions[fileId][i])).join('')}</div>
+    </section>
+    <div class="room-links files-related"><a href="#avlu/bulusmalar">Avlu buluşmaları</a><a href="#arşiv/4/11">Atlas 04 · Avlu ve ortak alanlar</a></div>`, 'files-page');
 }
 
 function secureLink(value, host) {
@@ -68,7 +75,7 @@ export function mediaPage(platform, id) {
   const account = secureLink(instagram ? media.instagramProfile : media.youtubeChannel, instagram ? 'instagram.com' : 'youtube.com');
   return `<div class="media-mast"><div><div class="chapter-label"><span></span>Yayın sahnesi</div><h1>${heading}</h1>
     <p>${instagram ? 'Bir Fikir, Birikim Kartları ve avludan sesler.' : 'Sekiz odadan söyleşiler, araştırmalar ve program serileri.'}</p></div>
-  </div>${shell(`<nav class="media-tabs" aria-label="Yayın kanalları">
+  </div>${shell(`<div class="media-controls"><nav class="editorial-tabs" aria-label="Yayın kanalları">
     <a href="#sahne/youtube" ${instagram?'':'aria-current="page"'}>YouTube</a>
     <a href="#sahne/instagram" ${instagram?'aria-current="page"':''}>Instagram</a>
     ${account ? `<a href="${E(account)}" target="_blank" rel="noopener noreferrer">Resmî hesap</a>` : ''}
@@ -76,9 +83,9 @@ export function mediaPage(platform, id) {
   <div class="media-filters"><label>Yayın ve program ara<input id="mediaSearch" type="search" autocomplete="off"></label>
     <label>Oda<select id="mediaRoom" data-initial="${rooms.some(room => room.id === id) ? id : ''}"><option value="">Tüm odalar</option>${roomOptions()}</select></label>
     ${instagram ? `<label>Format<select id="mediaFormat"><option value="">Tüm formatlar</option>${instagramFormats.map(([key,name]) => `<option value="${key}">${name}</option>`).join('')}</select></label>` : ''}
-  </div>
-  <section class="page-section"><h2>${instagram ? 'Instagram galerisi' : 'Yayımlanan videolar'}</h2><div class="entry-list" id="published" aria-live="polite"></div></section>
-  <section class="page-section"><h2>${instagram ? 'Instagram formatları' : 'Program kataloğu'}</h2><p class="page-intro">Yayın önerileri</p><div class="entry-list" id="planned"></div></section>`)}`;
+  </div></div>
+  <section class="page-section"><header class="section-heading"><h2>${instagram ? 'Instagram galerisi' : 'Yayımlanan videolar'}</h2></header><div class="entry-list" id="published" aria-live="polite"></div></section>
+  <section class="page-section"><header class="section-heading"><h2>${instagram ? 'Instagram formatları' : 'Program kataloğu'}</h2><p>Yayın önerileri</p></header><div class="entry-list" id="planned"></div></section>`, 'media-page')}`;
 }
 
 export function mountMedia(root, platform) {
