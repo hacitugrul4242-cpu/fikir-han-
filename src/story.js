@@ -11,8 +11,9 @@ const numerals = ['I', 'II', 'III', 'IV', 'V'];
 export const chapterLabel = (index) => `<div class="chapter-label"><span aria-hidden="true"></span>${numerals[index]} <span class="chapter-dot">·</span> ${chapters[index][1]}</div>`;
 
 function art(name, className = '', eager = false) {
+  const media = document.documentElement.dataset.quality === 'lite' ? 'all' : '(max-width: 640px)';
   return `<picture class="scene-art ${className}" aria-hidden="true">
-    <source media="(max-width: 640px)" srcset="./assets/${name}-640.webp">
+    <source data-compact media="${media}" srcset="./assets/${name}-640.webp">
     <img src="./assets/${name}-1600.webp" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" draggable="false">
   </picture>`;
 }
@@ -49,11 +50,11 @@ export function home() {
     </section>
     <section class="scene threshold" id="esik" data-chapter tabindex="-1">
       ${art('threshold')}
-      <div class="portal" aria-hidden="true"><div class="portal-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div>
+      <div class="portal" aria-hidden="true"><div class="portal-cutout"><div class="portal-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div></div>
       <div class="scene-shade"></div>
       <div class="scene-content threshold-content">
         ${chapterLabel(1)}
-        <h2>Kapı açık.</h2>
+        <h2>Han’ın eşiği</h2>
         <p>Her insan bir yolcu. Her fikir yeni bir kapı.</p>
         <button class="action light" id="openDoor" type="button" aria-controls="avlu">Kapıyı aç</button>
       </div>
@@ -95,10 +96,10 @@ export function home() {
 
 export function network(topic = 'ai') {
   const branches = [
-    'M250 260 C230 173 120 175 39 125', 'M250 260 C246 164 150 131 126 50',
-    'M250 260 C283 164 230 118 250 18', 'M250 260 C274 142 370 156 383 50',
-    'M250 260 C312 171 391 193 463 128', 'M250 260 C310 283 398 260 463 339',
-    'M250 260 C251 375 353 365 366 446', 'M250 260 C219 337 118 326 99 425',
+    'M250 260 C206 178 120 175 50 125', 'M250 260 C246 164 150 131 125 53',
+    'M250 260 C283 164 230 118 250 34', 'M250 260 C274 142 370 156 385 53',
+    'M250 260 C312 171 391 193 450 125', 'M250 260 C310 283 398 260 440 326',
+    'M250 260 C251 375 353 365 360 427', 'M250 260 C219 337 118 326 90 408',
   ];
   const positions = [[10,26],[25,11],[50,7],[77,11],[90,26],[88,68],[72,89],[18,85]];
   return `<div class="network" data-initial-topic="${topic}">
@@ -185,7 +186,14 @@ export function mountStory(root, onEnter, settings) {
   }
   listen(window, 'scroll', schedule, { passive: true });
   listen(window, 'resize', schedule, { passive: true });
-  listen(document, 'qualitychange', () => { resetArt(); offset = 0; courtyard.style.removeProperty('--drag'); schedule(); });
+  listen(document, 'qualitychange', () => {
+    resetArt();
+    offset = 0;
+    courtyard.style.removeProperty('--drag');
+    const media = settings.quality() === 'lite' ? 'all' : '(max-width: 640px)';
+    root.querySelectorAll('[data-compact]').forEach(source => { source.media = media; });
+    schedule();
+  });
   listen(document, 'visibilitychange', schedule);
   listen(intro, 'pointermove', (event) => {
     if (event.pointerType !== 'mouse' || settings.quality() !== 'high' || !settings.motion()) return;
@@ -226,14 +234,15 @@ export function mountStory(root, onEnter, settings) {
     listen(link, 'pointerenter', () => showRoom(link));
     listen(link, 'focus', () => showRoom(link));
   });
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) entry.target.classList.toggle('on-screen', entry.isIntersecting);
-  }, { rootMargin: '55px' });
-  root.querySelectorAll('[data-chapter]').forEach(scene => observer.observe(scene));
+  const observer = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle('on-screen', entry.isIntersecting);
+    }, { rootMargin: '55px' }) : null;
+  root.querySelectorAll('[data-chapter]').forEach(scene => observer?.observe(scene));
   draw();
   return () => {
     signal.abort();
-    observer.disconnect();
+    observer?.disconnect();
     cancelAnimationFrame(raf);
     clearTimeout(timer);
   };

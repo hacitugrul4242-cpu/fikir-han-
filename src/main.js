@@ -286,6 +286,12 @@ query.addEventListener('input', runSearch);
 roomFilter.addEventListener('change', runSearch);
 results.addEventListener('click', (event) => { if (event.target.closest('a')) dialog.close(); });
 document.addEventListener('keydown', (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openSearch(); }
+  if (event.key === 'Escape' && dialog.open) {
+    event.preventDefault();
+    dialog.close();
+  } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    openSearch();
+  }
 });
 render();
