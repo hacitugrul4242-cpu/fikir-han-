@@ -25,6 +25,8 @@ node scripts/browser-check.cjs
 
 Test kapsamı ve içerik karşılaştırması [DOĞRULAMA.md](DOĞRULAMA.md) dosyasındadır.
 
+V5 WebGL ve ebru denetimi için aynı önizleme çalışırken `node scripts/motion-check.cjs` komutunu kullanın. V5 yerleşim ve hareket davranışları [MOTION_SYSTEM.md](MOTION_SYSTEM.md) dosyasında açıklanır.
+
 ## Deneyim ve teknik yaklaşım
 
 - İlk sahne, Anadolu platosundaki hana uzanan yolu gösterir. Kaydırma ile yakınlaşma, işaretçi ile katmanlı hareket ve ışık değişimi kullanır.

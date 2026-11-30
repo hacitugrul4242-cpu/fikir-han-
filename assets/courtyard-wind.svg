@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="288" viewBox="0 0 512 288">
+  <defs>
+    <radialGradient id="canopy" cx=".51" cy=".04" r=".66" gradientTransform="translate(0 -.08) scale(1 .68)">
+      <stop stop-color="#fa0000"/><stop offset=".72" stop-color="#bd0000"/><stop offset="1" stop-color="#000"/>
+    </radialGradient>
+    <radialGradient id="ground" cx=".57" cy=".94" r=".66" gradientTransform="translate(0 .53) scale(1 .48)">
+      <stop stop-color="#00af00"/><stop offset="1" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <path fill="#000" d="M0 0H512V288H0Z"/>
+  <path fill="url(#canopy)" d="M53 0H458L438 42 411 75 390 102 351 112 315 103 300 70 265 83 239 111 210 132 174 128 143 122 109 96 77 58Z"/>
+  <path fill="#000" d="M268 143L279 112 286 86 269 57 235 17 223 0H233L259 29 291 62 307 47 325 22 333 0H347L335 32 317 63 304 90 293 121 298 151Z"/>
+  <path fill="url(#ground)" d="M0 239L113 224 193 231 287 233 354 216 439 220 512 238V288H0Z"/>
+</svg>

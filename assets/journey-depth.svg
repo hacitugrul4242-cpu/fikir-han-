@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="288" viewBox="0 0 512 288">
+  <defs>
+    <linearGradient id="depth" x2="0" y2="1">
+      <stop stop-color="#112e00"/><stop offset=".36" stop-color="#223000"/>
+      <stop offset=".53" stop-color="#590000"/><stop offset=".74" stop-color="#9d0000"/>
+      <stop offset="1" stop-color="#f10000"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#740000"/><stop offset=".54" stop-color="#bf0000"/>
+      <stop offset="1" stop-color="#ff0000"/>
+    </linearGradient>
+    <linearGradient id="clouds" x2="0" y2="1">
+      <stop stop-color="#0bff00"/><stop offset="1" stop-color="#111d00"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#depth)" d="M0 0H512V288H0Z"/>
+  <path fill="url(#clouds)" d="M0 0H512V115L472 102 443 110 396 103 355 88 334 80 309 91 285 107 246 109 197 123 155 128 98 129 40 131 0 135Z"/>
+  <path fill="#330000" d="M0 139L100 128 177 126 248 108 287 108 327 84 337 80 353 87 382 102 431 116 476 104 512 120V151L433 146 355 142 278 145 201 146 132 156 41 153 0 153Z"/>
+  <path fill="#800000" d="M302 158L314 152 334 153 357 146 374 146 375 138 384 133 407 134 411 143 425 144 442 132 469 145 511 146V168L449 163 410 167 366 174 323 175 302 174Z"/>
+  <path fill="url(#road)" opacity=".8" d="M411 163C388 172 355 175 369 182S419 197 381 214C335 235 308 250 270 288H145C216 244 330 216 348 206 370 193 348 189 349 183 352 174 387 167 411 163Z"/>
+</svg>

@@ -2,8 +2,11 @@ import { rooms } from './content/rooms.js';
 import { scopes, files, atlasSections } from './content/editorial.js';
 import { questions } from './content/themes.js';
 import { E, normalize } from './ui.js';
-import { home, mountStory } from './story.js';
+import { home } from './story.js';
 import { mountNetwork } from './network.js';
+import { createMotion } from './motion/controller.js';
+import { mountScenes } from './motion/scenes.js';
+import { architecturePage, mountArchitecture } from './architecture.js';
 import { roomPage, atlasPage, filesPage, mediaPage, mountMedia } from './pages.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -44,15 +47,15 @@ const settings = {
   quality: () => document.documentElement.dataset.quality,
   motion: () => !reduced.matches && document.documentElement.dataset.quality !== 'lite',
 };
+const motion = createMotion(settings);
 const homeHashes = new Set(['ana','yolculuk','esik','avlu','odalar','kulliyat']);
 const legacyRoutes = {
   felsefe:'philosophy', kitle:'audience', kimlik:'identity', bilgi:'knowledge',
   medya:'media', kararlar:'decisions', 'arşiv':'archive',
 };
-let stopStory = () => {};
+let story;
 let activePage = '';
 let rendering = 0;
-let animation;
 
 function hashParts() {
   try { return (decodeURIComponent(location.hash.slice(1)) || 'ana').split('/'); }
@@ -84,14 +87,14 @@ function setActiveLink(page) {
   setMenu(false);
 }
 
-function visitChapter(chapter, userInitiated) {
+function visitChapter(chapter, userInitiated, immediate = false) {
   const scene = document.getElementById(chapter);
   if (!scene) return;
   main.querySelectorAll('.chapter-nav a').forEach(link => {
     if (link.getAttribute('href') === '#' + chapter) link.setAttribute('aria-current','location');
     else link.removeAttribute('aria-current');
   });
-  scene.scrollIntoView({ block:'start', behavior: userInitiated && settings.motion() ? 'smooth' : 'instant' });
+  scene.scrollIntoView({ block:'start', behavior: !immediate && userInitiated && settings.motion() ? 'smooth' : 'instant' });
   if (userInitiated) scene.focus({ preventScroll:true });
 }
 
@@ -103,7 +106,7 @@ function wireLegacy(page, param, extra) {
     const matrix = main.querySelector('#themeMatrix');
     const buttons = [...main.querySelectorAll('[data-theme]')];
     function update(key) {
-      heading.textContent = files[key].name;
+      heading.textContent = key === 'ai' ? 'Yapay zekâ' : files[key].name;
       matrix.innerHTML = rooms.map((room,i) => `<div style="--accent:${room.color}"><a href="#oda/${room.id}"><h3>${E(room.name)}</h3></a><p>${E(questions[key][i])}</p></div>`).join('');
       buttons.forEach(button => {
         const current = button.dataset.theme === key;
@@ -122,13 +125,19 @@ function wireLegacy(page, param, extra) {
 
 async function render(userInitiated = false) {
   const visit = ++rendering;
-  animation?.skipTransition();
-  const [requested,param,extra] = hashParts();
+  motion.cancel();
+  motion.resetCursor();
+  story?.interrupt();
+  let [requested,param,extra] = hashParts();
+  if (requested === 'dosyalar' && param === 'ai') {
+    param = 'sehir';
+    history.replaceState({ ...history.state, retiredFile:true }, '', '#dosyalar/sehir');
+  }
   const room = requested === 'oda' ? rooms.find(entry => entry.id === param) : null;
   const isMeeting = requested === 'avlu' && param === 'bulusmalar';
   const isLegacy = Object.hasOwn(legacyRoutes,requested) || isMeeting;
   const page = homeHashes.has(requested) && !isMeeting ? 'home'
-    : room || isLegacy || ['atlas','dosyalar','sahne'].includes(requested) ? requested : 'home';
+    : room || isLegacy || ['atlas','dosyalar','sahne','mimari'].includes(requested) ? requested : 'home';
   const chapter = requested === 'ana' && param === 'han' ? 'odalar'
     : requested === 'ana' || !homeHashes.has(requested) ? 'yolculuk' : requested;
   const platform = param === 'instagram' ? 'instagram' : 'youtube';
@@ -142,8 +151,9 @@ async function render(userInitiated = false) {
   if (page === 'home') { markup = home(); title = 'Asırlardan yarınlara, insandan insana.'; }
   else if (room) { markup = roomPage(room); title = room.name; }
   else if (page === 'atlas') { markup = atlasPage(); title = 'Strateji Atlası'; }
-  else if (page === 'dosyalar') { markup = filesPage(param); title = 'Han Dosyaları'; }
+  else if (page === 'dosyalar') { markup = filesPage(param,param==='sehir' && history.state?.retiredFile); title = 'Han Dosyaları'; }
   else if (page === 'sahne') { markup = mediaPage(platform,extra); title = 'Yayın Sahnesi'; }
+  else if (page === 'mimari') { markup = architecturePage(); title = 'Hanın mimarisi'; }
   else {
     try {
       const legacy = await import('./strategy.js');
@@ -160,8 +170,8 @@ async function render(userInitiated = false) {
 
   function update() {
     if (visit !== rendering) return;
-    stopStory();
-    stopStory = () => {};
+    story?.dispose();
+    story = null;
     activePage = page;
     document.body.dataset.page = page;
     document.title = 'Fikir Hanı — ' + title;
@@ -170,10 +180,12 @@ async function render(userInitiated = false) {
     window.scrollTo({ top:0, behavior:'instant' });
     if (userInitiated && page !== 'home') main.focus({ preventScroll:true });
     if (page === 'home') {
-      stopStory = mountStory(main, () => {
-        if (location.hash === '#avlu') visitChapter('avlu',true);
-        else location.hash = 'avlu';
-      }, settings);
+      story = mountScenes(main, () => {
+        motion.resetCursor();
+        if (location.hash !== '#avlu') history.pushState(null,'','#avlu');
+        setActiveLink('avlu');
+        visitChapter('avlu',true,true);
+      },settings,motion);
       if (chapter !== 'yolculuk') requestAnimationFrame(() => visitChapter(chapter,userInitiated));
     }
     if (room && /^program-[123]$/.test(extra || '')) {
@@ -185,39 +197,34 @@ async function render(userInitiated = false) {
     }
     if (isLegacy) wireLegacy(page,param,extra);
     if (page === 'sahne') mountMedia(main,platform);
+    if (page === 'mimari') mountArchitecture(main);
     mountNetwork(main);
+    if (room || page === 'dosyalar') motion.warm();
   }
 
-  if (userInitiated && room && document.startViewTransition && settings.motion()) {
-    document.documentElement.classList.add('room-view');
-    const transition = document.startViewTransition(async () => {
-      update();
-      if (visit !== rendering) return;
-      const poster = main.querySelector('.room-mast img');
-      if (!poster) return;
-      let deadline;
-      try {
-        await Promise.race([
-          poster.decode().catch(() => {}),
-          new Promise(resolve => { deadline = setTimeout(resolve,220); }),
-        ]);
-      } finally { clearTimeout(deadline); }
-    });
-    animation = transition;
-    const finish = () => {
-      if (animation !== transition) return;
-      animation = null;
-      document.documentElement.classList.remove('room-view');
-    };
-    transition.finished.then(finish,finish);
-    transition.ready.catch(() => {});
+  const spatial = room && ['home','oda'].includes(activePage) && !extra;
+  const thematic = page==='dosyalar' && activePage==='dosyalar';
+  if (userInitiated && settings.motion() && (spatial || thematic)) {
+    if (spatial) {
+      story?.approach(room.id);
+      motion.load('./assets/room-'+room.id+(innerWidth<=640 ? '-small' : '')+'.webp');
+    }
+    motion.ink(update);
   } else update();
 }
 window.addEventListener('hashchange', () => render(true));
 document.addEventListener('click', (event) => {
   const anchor = event.target.closest('a');
-  if (!anchor || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if (anchor.getAttribute('href') === (location.hash || '#ana') && activePage === 'home') {
+  if (!anchor || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const href = anchor.getAttribute('href');
+  if (href && /^#oda\/[^/]+$/.test(href) && href!==location.hash && settings.motion() && ['home','oda'].includes(activePage)) {
+    // Keep the old camera framing in place until the ebru surface covers the viewport.
+    event.preventDefault();
+    history.pushState(null,'',href);
+    render(true);
+    return;
+  }
+  if (href === (location.hash || '#ana') && activePage === 'home') {
     event.preventDefault();
     render(true);
   }

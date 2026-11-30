@@ -1,4 +1,28 @@
-# Fikir Hanı V4 doğrulaması
+# Fikir Hanı doğrulaması
+
+## V5 — Yaşayan Han
+
+### V4.1 ile karşılaştırma
+
+| Alan | V4.1 | V5 |
+| --- | --- | --- |
+| Yol ve avlu | CSS kamera ve yatay sürükleme | Derinlik haritası, ortak WebGL yüzeyi, yerel yaprak ve gölge maskeleri, giriş odak ışığı |
+| Kapı ve oda girişleri | CSS kanatları, yerel kaydırma ve View Transition | Dönüş ve kapı ışığı, avluya grafik geçişi ve önemli rotalarda ebru maskesi |
+| Külliyat | Su üzerinden oda ağı | Su ve Şehir, seçilen dalda ışık akışı ve iki sütunlu mobil seçim |
+| Han Dosyaları | Su ve Yapay zekâ | Su ve Şehir. Eski adres açıklamayla Şehir’e gider. |
+| Avlu ve yayınlar | Oda kartuşları, metin ağırlıklı programlar | Altı seçilebilir katmanlı aksonometrik prototip, mevcut programlara oda görselli önizleme |
+
+5 Atlas, 55 kaynak sayfası, 8 oda, 48 raf ve 24 program önerisi doğrulandı. Arşiv, oda ve yayın veri dosyaları, logo ve karar defteri kaynakları V4.1 ile eşleşiyor. Su soruları ve eski strateji sayfasının tarihsel örnek verisi korundu.
+
+### V5 tarayıcı testleri
+
+- Windows ve Chrome/Playwright ile 1920, 1440, 1280, 768, 390 ve 320 piksel genişlikler kontrol edildi. Test edilen sayfalarda yatay taşma ve avlu veya ağ etiketlerinde kesişme görülmedi.
+- Yüksek kademede derinlik efekti, iki yönde fare, kaydırma, tokmak, kapıdan geçiş, avlu kartuşunun kamerayla hareketi, ebru, hızlı rota ve geri/ileri gezinme geçti.
+- WebGL bağlamı iki kez kaybedilip geri yüklendi. WebGL kapalı oturumda klavyeyle kapı, ok tuşuyla avlu hareketi ve oda açılışı çalıştı. Mobil dokunma, sürükleme ve oda seçimi ayrıca sınandı.
+- Hareket azaltma, Hafif kademe, doğrudan rota ve arşiv yenileme, tema seçimi, eski dosya adresinin yönlenmesi, arama ve yayın filtreleri doğrulandı. İncelenen 10 Axe taramasında otomatik WCAG A/AA kuralı ihlali raporlanmadı.
+- Yüksek kademede 1440 × 900 ekran alanıyla, Chrome ve SwiftShader üzerinde yaklaşık 1,7 saniyelik Yolculuk ölçümünde 32 kare aralığı kaydedildi. Medyan 50 ms, p95 66,7 ms, tuval 559 × 349 piksel ve örnekteki görsel ve font aktarımı 1.007.574 bayttı. Bu ölçüm yazılım işleyicisine ait yerel bir örnektir. Fiziksel cihaz GPU’su ve saha Core Web Vitals değerleri ölçülmedi.
+
+## V4 doğrulaması
 
 ## Önceki sürüm ve tasarım referansı
 
