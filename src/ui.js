@@ -7,4 +7,7 @@ const section=(html)=>`<div class="wrap content">${html}</div>`;
 const grid=(items,n=3)=>`<div class="grid${n}">${items.join('')}</div>`;
 const table=(headers,rows)=>`<div class="tablewrap"><table><thead><tr>${headers.map(x=>`<th>${E(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${E(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const timeline=items=>`<div class="timeline">${items.map(a=>`<div class="timeitem">${card(a[0],a[1],a[2])}</div>`).join('')}</div>`;
-export { E, ref, title, card, group, section, grid, table, timeline };
+const normalize = (text) => String(text).toLocaleLowerCase('tr-TR').normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+
+export { E, ref, title, card, group, section, grid, table, timeline, normalize };
