@@ -5,6 +5,7 @@ import { instagramFormats, media } from './content/media.js';
 import { E, ref, normalize } from './ui.js';
 import { chapterLabel } from './story.js';
 import { network } from './network.js';
+import { roomArt } from './motion/room-art.js';
 
 const shell = (content, extra = '') => `<div class="editorial-page ${extra}"><div class="page-inner">${content}</div></div>`;
 const indexLink = (href, title, subtitle) => `<a href="${href}"><h3>${E(title)}</h3><p>${E(subtitle)}</p></a>`;
@@ -17,6 +18,7 @@ export function roomPage(room) {
       <source media="${document.documentElement.dataset.quality === 'lite' ? 'all' : '(max-width: 640px)'}" srcset="./assets/room-${room.id}-small.webp">
       <img src="./assets/room-${room.id}.webp" alt="" fetchpriority="high" decoding="async">
     </picture>
+    ${roomArt(room.id)}
     <div>${chapterLabel(3)}<h1>${E(room.name)}</h1><p>${E(scopes[room.id])}</p></div>
   </div>${shell(`<div><a href="#odalar" class="nav-back">Tüm odalar</a><h2>${E(room.question)}</h2><p>${E(room.purpose)}</p>
     <div class="room-links"><a href="#dosyalar">Han Dosyaları</a><a href="#sahne/youtube/${room.id}">Odanın yayınları</a>${ref(4,room.page)}</div>
@@ -32,12 +34,13 @@ export function atlasPage() {
   return shell(`<h1>Strateji Atlası</h1><p class="page-intro">Fikir Hanı’nın kuruluş felsefesi, bilgi mimarisi ve kamuya açık kaynakları.</p><div class="entry-list">${atlasSections.map(([id,name,desc]) => indexLink('#'+id,name,desc)).join('')}</div>`);
 }
 
-export function filesPage(id) {
+export function filesPage(id, redirected = false) {
   const fileId = Object.hasOwn(files,id) ? id : featuredFile;
   const file = files[fileId];
   const fileOrder = [featuredFile, ...Object.keys(files).filter(key => key !== featuredFile)];
   return shell(`
     <header class="files-heading"><h1>Han Dosyaları</h1><p>Ortak sorulara sekiz odadan bakış.</p></header>
+    ${redirected ? '<p class="theme-notice" role="status">Eski Yapay zekâ dosyası bağlantısı sizi Şehir dosyasına yönlendirdi.</p>' : ''}
     <nav class="editorial-tabs" aria-label="Han Dosyaları">${fileOrder.map(key => `<a href="#dosyalar/${key}" ${key===fileId?'aria-current="page"':''}>${E(files[key].name)}</a>`).join('')}</nav>
     <section class="files-feature" aria-labelledby="file-title">
       <div class="files-intro"><h2 id="file-title">${E(file.title)}</h2><p>${E(file.intro)}</p></div>
@@ -64,7 +67,7 @@ function recordMarkup(item) {
     ${typeof item.thumbnail === 'string' && /^assets\/[a-z0-9_./-]+\.(webp|avif|jpg)$/i.test(item.thumbnail) && !item.thumbnail.includes('..') ? `<img src="./${item.thumbnail}" alt="" loading="lazy" decoding="async">` : ''}
     <small>${E(rooms.find(room => room.id === item.room)?.name || '')}</small>
     <h3>${E(item.title)}</h3><p>${E(item.description || '')}</p>
-    ${item.platform === 'youtube' ? `<button class="action dark" type="button" data-video="${item.videoId}" data-title="${E(item.title)}">Videoyu yükle ve izle</button><div class="media-player"></div>` : `<a href="${E(source)}" target="_blank" rel="noopener noreferrer">Instagram’da aç</a>`}
+    ${item.platform === 'youtube' ? `<button class="action dark" type="button" data-video="${item.videoId}" data-cursor="Oynat" data-title="${E(item.title)}">Videoyu yükle ve izle</button><div class="media-player"></div>` : `<a href="${E(source)}" target="_blank" rel="noopener noreferrer">Instagram’da aç</a>`}
     ${relatedId ? `<div class="room-links"><a href="#dosyalar/${relatedId}">${E(files[relatedId].name)} · Han Dosyası</a></div>` : ''}
   </article>`;
 }
@@ -98,7 +101,8 @@ export function mountMedia(root, platform) {
   roomSelect.value = roomSelect.dataset.initial;
   const records = media.items.filter(item => item.platform === platform &&
     (instagram ? secureLink(item.url,'instagram.com') : /^[\w-]{11}$/.test(item.videoId || '')));
-  function update() {
+  let filterMotion;
+  function update(animate = false) {
     const query = normalize(search.value.trim());
     const matches = (text) => normalize(text).includes(query);
     const entries = records.filter(item => (!roomSelect.value || item.room===roomSelect.value) &&
@@ -110,8 +114,15 @@ export function mountMedia(root, platform) {
       : rooms.filter(room => !roomSelect.value || room.id===roomSelect.value)
         .flatMap(room => room.series.map(([name,kind,desc],i) => ({room,name,kind,desc,i})))
         .filter(({room,name,kind,desc}) => matches([room.name,name,kind,desc].join(' ')))
-        .map(({room,name,kind,desc,i}) => `<article><small>${E(room.name)} · ${E(kind)}</small><h3><a href="#oda/${room.id}/program-${i+1}">${E(name)}</a></h3><p>${E(desc)}</p></article>`);
+        .map(({room,name,kind,desc,i}) => `<article class="program-preview">
+          <a class="program-image" href="#oda/${room.id}/program-${i+1}" tabindex="-1" aria-hidden="true" data-cursor="İncele"><img src="./assets/room-${room.id}-small.webp" width="600" height="400" alt="" loading="lazy" decoding="async"></a>
+          <div><small>${E(room.name)} · ${E(kind)}</small><h3><a href="#oda/${room.id}/program-${i+1}">${E(name)}</a></h3><p>${E(desc)}</p></div>
+        </article>`);
     planned.innerHTML = proposals.join('') || '<article><p>Filtrelere uygun öneri bulunamadı.</p></article>';
+    if (animate && document.documentElement.dataset.quality!=='lite' && planned.animate) {
+      filterMotion?.cancel();
+      filterMotion=planned.animate([{opacity:.72,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+    }
   }
   roomSelect.addEventListener('change',update);
   formatSelect?.addEventListener('change',update);

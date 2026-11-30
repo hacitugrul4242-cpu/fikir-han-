@@ -12,8 +12,8 @@ export const scopes = {
 export const featuredFile = 'su';
 
 export const files = {
-  ai: { name: 'Yapay zekâ', title: 'Yapay zekâyı anlamak', intro: 'Bir teknolojinin bilime, gündelik hayata ve düşünceye etkisini sekiz odadan okuyun.' },
   su: { name: 'Su', title: 'Suyun izinde', intro: 'Suyu tabiat, medeniyet ve toplumsal sorumluluk eksenlerinde sekiz farklı soruyla ele alın.' },
+  sehir: { name: 'Şehir', title: 'Şehri birlikte okumak', intro: 'Şehrin altyapısından kamusal sanata ve doğal çevreye uzanan sekiz disiplinin sorularını keşfedin.' },
 };
 
 export const atlasSections = [
