@@ -12,7 +12,10 @@ const roomOptions = () => rooms.map(room => `<option value="${room.id}">${E(room
 export function roomPage(room) {
   const related = rooms.filter(other => other.id !== room.id && other.axis === room.axis);
   return `<div class="room-mast" data-room="${room.id}">
-    <img src="./assets/room-${room.id}.webp" alt="" fetchpriority="high">
+    <picture>
+      <source media="${document.documentElement.dataset.quality === 'lite' ? 'all' : '(max-width: 640px)'}" srcset="./assets/room-${room.id}-small.webp">
+      <img src="./assets/room-${room.id}.webp" alt="" fetchpriority="high" decoding="async">
+    </picture>
     <div>${chapterLabel(3)}<h1>${E(room.name)}</h1><p>${E(scopes[room.id])}</p></div>
   </div>${shell(`<div><a href="#odalar" class="nav-back">Tüm odalar</a><h2>${E(room.question)}</h2><p>${E(room.purpose)}</p>
     <div class="room-links"><a href="#dosyalar">Han Dosyaları</a><a href="#sahne/youtube/${room.id}">Odanın yayınları</a>${ref(4,room.page)}</div>

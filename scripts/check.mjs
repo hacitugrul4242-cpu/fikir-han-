@@ -16,13 +16,15 @@ for (const theme of Object.values(questions)) assert.equal(theme.length,rooms.le
 for (const chapter of ['journey','threshold','courtyard','archive']) {
   for (const width of [640,1600]) await access(new URL(`assets/${chapter}-${width}.webp`,root));
 }
-for (const room of rooms) await access(new URL(`assets/room-${room.id}.webp`,root));
+for (const room of rooms) {
+  for (const suffix of ['', '-small']) await access(new URL(`assets/room-${room.id}${suffix}.webp`,root));
+}
 const index = await readFile(new URL('index.html',root),'utf8');
 assert.match(index,/<html lang="tr">/);
 assert.doesNotMatch(index,/(?:src|href)="\/(?!\/)/);
 for (const dir of ['scripts/','src/','src/content/']) {
   for (const file of await readdir(new URL(dir,root))) {
-    if (!/\.(js|mjs)$/.test(file)) continue;
+    if (!/\.(js|mjs|cjs)$/.test(file)) continue;
     const result = spawnSync(process.execPath,['--check',fileURLToPath(new URL(dir+file,root))],{ stdio:'inherit' });
     assert.equal(result.status,0,file);
   }

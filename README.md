@@ -14,6 +14,17 @@ node scripts/preview.mjs
 
 Tarayıcıda `http://127.0.0.1:4173/fikir-han-/` adresini açın. `npm run check`, `npm run build` ve `npm run preview` aynı komutları çalıştırır. Kaynakta değişiklik yaptıktan sonra derlemeyi tekrarlayın.
 
+## Tarayıcı kontrollerini çalıştırma
+
+Chrome yüklüyken önizleme sunucusunu açık bırakın ve aşağıdaki komutları ayrı bir terminalde çalıştırın. Ekran görüntüleri ve tarayıcı sonuçları `.qa/` dizinine yazılır.
+
+```sh
+npm install --no-save --package-lock=false playwright-core@1.58.2
+node scripts/browser-check.cjs
+```
+
+Test kapsamı ve içerik karşılaştırması [DOĞRULAMA.md](DOĞRULAMA.md) dosyasındadır.
+
 ## Deneyim ve teknik yaklaşım
 
 - İlk sahne, Anadolu platosundaki hana uzanan yolu gösterir. Kaydırma ile yakınlaşma, işaretçi ile katmanlı hareket ve ışık değişimi kullanır.

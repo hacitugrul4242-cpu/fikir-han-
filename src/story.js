@@ -18,10 +18,6 @@ function art(name, className = '', eager = false) {
   </picture>`;
 }
 
-export function roomLinks() {
-  return rooms.map(room => `<a href="#oda/${room.id}">${E(room.name)}</a>`).join('');
-}
-
 const libraryLinks = [
   ['dosyalar', 'Han Dosyaları'], ['sahne/youtube', 'YouTube'],
   ['sahne/instagram', 'Instagram'], ['arşiv', 'Kaynak Arşivi'], ['atlas', 'Strateji Atlası'],
@@ -76,7 +72,7 @@ export function home() {
       <div class="editorial-heading">${chapterLabel(3)}<h2>Sekiz oda, ortak birikim.</h2><p>Her kapı başka bir soruya açılır.</p></div>
       <div class="room-explorer">
         <a href="#oda/ilim" id="roomPreview" class="room-preview">
-          <img src="./assets/room-ilim.webp" alt="" width="760" height="680" loading="lazy" decoding="async">
+          <img src="./assets/room-ilim-small.webp" alt="" width="600" height="400" loading="lazy" decoding="async">
           <span>İlim Odasına gir</span>
         </a>
         <div class="room-index">${rooms.map((room) => `<a data-preview="${room.id}" href="#oda/${room.id}"><span>${E(room.name)}</span><small>${E(room.subtitle)}</small><i aria-hidden="true"></i></a>`).join('')}</div>
@@ -181,7 +177,7 @@ export function mountStory(root, onEnter, settings) {
     if (preview.dataset.room === room.id) return;
     preview.dataset.room = room.id;
     preview.href = '#oda/' + room.id;
-    previewImage.src = './assets/room-' + room.id + '.webp';
+    previewImage.src = './assets/room-' + room.id + '-small.webp';
     previewLabel.textContent = room.name + ' — Odaya gir';
   }
   listen(window, 'scroll', schedule, { passive: true });

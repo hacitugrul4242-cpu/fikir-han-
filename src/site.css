@@ -144,6 +144,7 @@ body:not([data-page=home]) #app { padding-top:var(--header); }
 .legacy-page .pagehead h1 { font-family:var(--serif); font-weight:500; }
 .legacy-page .content { font-size:1rem; }
 .legacy-page .sourcebox pre { overflow-wrap:anywhere; }
+.legacy-page .tiny { color:#496050; }
 .source-ref { color:#496050; }
 .editorial-page { min-height:72vh; background:var(--ivory); padding:clamp(52px,7.5vw,120px) var(--gutter); }
 .page-inner { max-width:var(--max); margin-inline:auto; }
@@ -176,10 +177,10 @@ body:not([data-page=home]) #app { padding-top:var(--header); }
 .media-mast { min-height:350px; background:#182e25; color:var(--ivory); padding:60px var(--gutter); position:relative; isolation:isolate; display:grid; align-items:end; }
 .media-mast::before { content:""; z-index:-1; position:absolute; inset:0; background:linear-gradient(90deg,#15271ff7,#15271f64),url('../assets/archive-640.webp') center/cover; }
 .media-mast h1 { font:500 clamp(3.6rem,8vw,8rem)/.93 var(--serif); letter-spacing:-.05em; margin:.18em 0; }
-.media-tabs,.media-filters,.topic-tabs { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:21px; }
-.media-tabs a,.topic-tabs button { display:inline-grid; place-items:center; border:1px solid #3450468a; border-radius:3px; padding:8px 16px; min-height:44px; color:inherit; background:transparent; }
-.media-tabs a[aria-current],.topic-tabs button[aria-pressed=true] { color:var(--ivory); background:var(--forest); }
-.media-tabs a:hover,.topic-tabs button:hover { text-decoration:underline; }
+.media-tabs,.media-filters { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:21px; }
+.media-tabs a { display:inline-grid; place-items:center; border:1px solid #3450468a; border-radius:3px; padding:8px 16px; min-height:44px; color:inherit; background:transparent; }
+.media-tabs a[aria-current] { color:var(--ivory); background:var(--forest); }
+.media-tabs a:hover { text-decoration:underline; }
 .media-filters label { display:grid; gap:5px; min-width:185px; flex:1; }
 :is(.media-filters,.find-fields) :is(input,select) { width:100%; min-height:47px; padding:10px 13px; border:1px solid #5066568f; border-radius:3px; background:#faf6ec; color:var(--ink); }
 .media-player iframe { width:min(100%,880px); aspect-ratio:16/9; border:0; margin:12px 0; display:block; }

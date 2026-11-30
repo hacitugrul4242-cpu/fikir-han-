@@ -189,7 +189,19 @@ async function render(userInitiated = false) {
 
   if (userInitiated && room && document.startViewTransition && settings.motion()) {
     document.documentElement.classList.add('room-view');
-    const transition = document.startViewTransition(update);
+    const transition = document.startViewTransition(async () => {
+      update();
+      if (visit !== rendering) return;
+      const poster = main.querySelector('.room-mast img');
+      if (!poster) return;
+      let deadline;
+      try {
+        await Promise.race([
+          poster.decode().catch(() => {}),
+          new Promise(resolve => { deadline = setTimeout(resolve,220); }),
+        ]);
+      } finally { clearTimeout(deadline); }
+    });
     animation = transition;
     const finish = () => {
       if (animation !== transition) return;
